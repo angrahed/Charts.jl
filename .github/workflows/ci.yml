@@ -1,0 +1,92 @@
+# Continuous integration. The design's checks run here (Part VII): the
+# invariance tests and the accessibility gate in the Julia suite, the parity of
+# print and the web in headless Chrome, and the load-time targets.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+jobs:
+  test:
+    name: Julia ${{ matrix.version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.10', '1']          # the long-term support release the package supports, and the current one
+        os: [ubuntu-latest]
+        include:
+          - version: '1'
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1
+      # The design's targets are a second to load and a second to the first
+      # saved chart; a shared runner is given three.
+      - name: Load time and time to the first chart
+        run: julia --project=. test/loadtime.jl
+        env:
+          CHARTS_LOAD_BUDGET: '3'
+
+  runtime:
+    name: Web runtime, parity and emitters
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: runtime/package-lock.json
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - uses: julia-actions/cache@v2
+      - uses: julia-actions/julia-buildpkg@v1
+      - name: Install the runtime's toolchain
+        run: npm ci
+        working-directory: runtime
+      - name: Types, and the ports of ticks, formats and time against Julia's fixtures
+        run: npm run check && npm test
+        working-directory: runtime
+      - name: The vendored runtime is the one its sources build
+        run: npm run build && git diff --exit-code -- ../assets/runtime
+        working-directory: runtime
+      - name: Write the test pages
+        run: julia --project=. runtime/test/pages.jl
+      - name: Behaviours in headless Chrome
+        run: npm run test:browser
+        working-directory: runtime
+      - name: Print and the web draw every gallery chart alike
+        run: npm run test:parity
+        working-directory: runtime
+      - name: Emitters, checked by Vega-Lite, Vega and ECharts
+        run: |
+          julia --project=. runtime/test/emitted.jl
+          cd runtime && npm run test:emit
+
+  extensions:
+    name: Extensions (DuckDB, Bonito, Makie)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'                  # Bonito 5 needs Julia 1.11
+      - uses: julia-actions/cache@v2
+      - name: Instantiate the extensions' environment
+        run: julia --project=test/ext -e 'using Pkg; Pkg.instantiate()'
+      - name: Test the extensions
+        run: julia --project=test/ext test/ext/runtests.jl

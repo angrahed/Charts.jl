@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Charts.jl</title>
+  <desc id="desc">One chart in four facets. Each facet draws the same five numbers (0.30, 0.55, 0.45, 0.75, 0.65) on the same scales with a different mark: blue points, a red line, green bars and a purple area. The grammar of graphics builds every chart this way, from data, a mapping and a mark.</desc>
+
+  <!-- The four facets' panels. -->
+  <g fill="#E4EAFB">
+    <rect x="40" y="40" width="200" height="200" rx="20"/>
+    <rect x="272" y="40" width="200" height="200" rx="20"/>
+    <rect x="40" y="272" width="200" height="200" rx="20"/>
+    <rect x="272" y="272" width="200" height="200" rx="20"/>
+  </g>
+
+  <!-- Points. -->
+  <g fill="#4063D8">
+    <circle cx="76" cy="160" r="15"/><circle cx="108" cy="122.5" r="15"/><circle cx="140" cy="137.5" r="15"/><circle cx="172" cy="92.5" r="15"/><circle cx="204" cy="107.5" r="15"/>
+  </g>
+
+  <!-- A line. -->
+  <path d="M308 160L340 122.5L372 137.5L404 92.5L436 107.5" fill="none" stroke="#CB3C33" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bars. -->
+  <g fill="#389826">
+    <rect x="65" y="392" width="22" height="45"/><rect x="97" y="354.5" width="22" height="82.5"/><rect x="129" y="369.5" width="22" height="67.5"/><rect x="161" y="324.5" width="22" height="112.5"/><rect x="193" y="339.5" width="22" height="97.5"/>
+  </g>
+
+  <!-- An area. -->
+  <path d="M308 392L340 354.5L372 369.5L404 324.5L436 339.5V437H308Z" fill="#9558B2"/>
+</svg>
