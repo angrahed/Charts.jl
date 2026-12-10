@@ -28,7 +28,7 @@ ChartsMakieExt = "Makie"
 [compat]
 Base64 = "1"
 Bonito = "5"
-DuckDB = "1"
+DuckDB = "1, 2"
 Makie = "0.24"
 Cairo_jll = "1.16"
 Colors = "0.13"
